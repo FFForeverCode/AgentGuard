@@ -1,0 +1,16 @@
+model_provider = "agentguard"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+
+[model_providers.agentguard]
+name = "AgentGuard Responses"
+base_url = "https://www.heilovehei.com"
+wire_api = "responses"
+env_key = "AGENTGUARD_API_KEY"
+env_http_headers = { "x-openai-actor-authorization" = "AGENTGUARD_ACTOR" }
+
+[shell_environment_policy]
+inherit = "core"
+exclude = ["AGENTGUARD_*", "GITHUB_*", "GH_*", "ACTIONS_*"]
