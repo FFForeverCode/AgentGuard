@@ -17,7 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     outputs:
-      branch: ${{ steps.init.outputs.branch }}
       day: ${{ steps.init.outputs.day }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -31,10 +30,8 @@ jobs:
           git fetch --no-tags https://github.com/FFForeverCode/AgentGuard.git refs/heads/master
           base=$(git rev-parse FETCH_HEAD)
           test "$base" = "$GITHUB_SHA"
-          branch="codex/agentguard-$(date +%Y%m%d-%H%M%S)-$RUN_KEY-runtime"
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"
           echo "day=$(date +%F)" >> "$GITHUB_OUTPUT"
-          git worktree add -b "$branch" "$RUNNER_TEMP/work" "$base"
+          git worktree add -b "work/$RUN_KEY" "$RUNNER_TEMP/work" "$base"
           test "$(git -C "$RUNNER_TEMP/work" rev-parse HEAD)" = "$base"
           npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund @openai/codex@0.180.0
           mkdir -p "$RUNNER_TEMP/result" "$RUNNER_TEMP/model"
@@ -44,13 +41,12 @@ jobs:
           CODEX_HOME: ${{ runner.temp }}/model
           AGENTGUARD_API_KEY: ${{ secrets.AGENTGUARD_API_KEY }}
           AGENTGUARD_ACTOR: ${{ secrets.AGENTGUARD_ACTOR }}
-          BRANCH: ${{ steps.init.outputs.branch }}
           DAY: ${{ steps.init.outputs.day }}
         run: |
           set -euo pipefail
           : "${AGENTGUARD_API_KEY:?Configure AGENTGUARD_API_KEY in Actions secrets}"
           {
-            echo "Date $DAY. Run $RUN_KEY. Base $GITHUB_SHA. Branch $BRANCH."
+            echo "Date $DAY. Run $RUN_KEY. Base $GITHUB_SHA."
             cat .github/agentguard/instructions.md
           } | "$RUNNER_TEMP/cli/node_modules/.bin/codex" exec --ephemeral --sandbox workspace-write \
             -C "$RUNNER_TEMP/work" -o "$RUNNER_TEMP/result/report.md" -
@@ -88,7 +84,6 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      BRANCH: ${{ needs.develop.outputs.branch }}
       DAY: ${{ needs.develop.outputs.day }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -105,7 +100,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$BRANCH" =~ ^codex/agentguard-[0-9]{8}-[0-9]{6}-$RUN_KEY-runtime$ ]]
+          test "$(git branch --show-current)" = "$BRANCH"
           git -c credential.helper='!gh auth git-credential' push origin "HEAD:refs/heads/$BRANCH"
           gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$BRANCH" --draft \
-            --title "AgentGuard $DAY · $RUN_KEY" --body "人工审核后方可合并。运行记录 $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            --title "AgentGuard ${BRANCH#codex/}" --body "人工审核后方可合并。运行记录 $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
