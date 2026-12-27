@@ -1,0 +1,111 @@
+name: AgentGuard daily research
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agentguard-daily
+  cancel-in-progress: false
+env:
+  TZ: Asia/Taipei
+  RUN_KEY: ${{ github.run_id }}-${{ github.run_attempt }}
+jobs:
+  develop:
+    if: github.repository == 'FFForeverCode/AgentGuard' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    outputs:
+      branch: ${{ steps.init.outputs.branch }}
+      day: ${{ steps.init.outputs.day }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: init
+        name: Verify master and create isolated checkout
+        run: |
+          set -euo pipefail
+          git fetch --no-tags https://github.com/FFForeverCode/AgentGuard.git refs/heads/master
+          base=$(git rev-parse FETCH_HEAD)
+          test "$base" = "$GITHUB_SHA"
+          branch="codex/agentguard-$(date +%Y%m%d-%H%M%S)-$RUN_KEY-runtime"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "day=$(date +%F)" >> "$GITHUB_OUTPUT"
+          git worktree add -b "$branch" "$RUNNER_TEMP/work" "$base"
+          test "$(git -C "$RUNNER_TEMP/work" rev-parse HEAD)" = "$base"
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund @openai/codex@0.180.0
+          mkdir -p "$RUNNER_TEMP/result" "$RUNNER_TEMP/model"
+          cp .github/agentguard/config.toml "$RUNNER_TEMP/model/"
+      - name: Run Codex without repository write credentials
+        env:
+          CODEX_HOME: ${{ runner.temp }}/model
+          AGENTGUARD_API_KEY: ${{ secrets.AGENTGUARD_API_KEY }}
+          AGENTGUARD_ACTOR: ${{ secrets.AGENTGUARD_ACTOR }}
+          BRANCH: ${{ steps.init.outputs.branch }}
+          DAY: ${{ steps.init.outputs.day }}
+        run: |
+          set -euo pipefail
+          : "${AGENTGUARD_API_KEY:?Configure AGENTGUARD_API_KEY in Actions secrets}"
+          {
+            echo "Date $DAY. Run $RUN_KEY. Base $GITHUB_SHA. Branch $BRANCH."
+            cat .github/agentguard/instructions.md
+          } | "$RUNNER_TEMP/cli/node_modules/.bin/codex" exec --ephemeral --sandbox workspace-write \
+            -C "$RUNNER_TEMP/work" -o "$RUNNER_TEMP/result/report.md" -
+      - name: Collect changes for review
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/work"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -s "$RUNNER_TEMP/result/report.md"
+          git diff --cached --quiet
+          git diff --check
+          test -f .agentguard-files
+          while IFS= read -r file || [[ -n "$file" ]]; do
+            [[ -n "$file" ]] || continue
+            [[ "$file" != /* && "$file" != *..* && "$file" != .* && -f "$file" && ! -L "$file" ]]
+            printf '%s\0' "$file"
+          done < .agentguard-files > "$RUNNER_TEMP/files"
+          if test -s "$RUNNER_TEMP/files"; then
+            git --literal-pathspecs add --pathspec-from-file="$RUNNER_TEMP/files" --pathspec-file-nul
+          fi
+          git diff --quiet
+          test "$(git ls-files --others --exclude-standard)" = .agentguard-files
+          git diff --cached --binary > "$RUNNER_TEMP/result/dev.patch"
+          git diff --cached --stat
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: review-${{ env.RUN_KEY }}
+          path: ${{ runner.temp }}/result/
+          retention-days: 30
+  publish:
+    needs: develop
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: ${{ needs.develop.outputs.branch }}
+      DAY: ${{ needs.develop.outputs.day }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: review-${{ env.RUN_KEY }}
+          path: ${{ runner.temp }}/review
+      - name: Validate patch and commit report separately
+        run: bash .github/agentguard/publish.sh
+      - name: Create new review branch and draft PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$BRANCH" =~ ^codex/agentguard-[0-9]{8}-[0-9]{6}-$RUN_KEY-runtime$ ]]
+          git -c credential.helper='!gh auth git-credential' push origin "HEAD:refs/heads/$BRANCH"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$BRANCH" --draft \
+            --title "AgentGuard $DAY · $RUN_KEY" --body "人工审核后方可合并。运行记录 $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
