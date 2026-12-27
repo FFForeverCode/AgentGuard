@@ -2,10 +2,24 @@
 set -euo pipefail
 [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
 [[ "$RUN_KEY" =~ ^[0-9]+-[0-9]+$ ]]
-[[ "$BRANCH" =~ ^codex/agentguard-[0-9]{8}-[0-9]{6}-$RUN_KEY-runtime$ ]]
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 review="$RUNNER_TEMP/review"
 test -s "$review/report.md"
+# Only the trusted publish job chooses a remote ref. Reject arbitrary model output.
+topic=$(sed -n '1s/^Topic: //p' "$review/report.md")
+[[ "$topic" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ && ${#topic} -le 48 ]] || {
+  echo 'Expected a lowercase topic slug on the first report line' >&2
+  exit 1
+}
+prefix="codex/$DAY-$topic"
+git ls-remote --heads origin "refs/heads/$prefix*" > "$RUNNER_TEMP/branches"
+BRANCH=$prefix
+n=1
+while grep -Fqx "refs/heads/$BRANCH" < <(cut -f2 "$RUNNER_TEMP/branches"); do
+  n=$((n+1))
+  printf -v BRANCH '%s-%02d' "$prefix" "$n"
+done
+echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
 git switch -c "$BRANCH" "$GITHUB_SHA"
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -29,7 +43,7 @@ log="daily-logs/codex/${DAY:0:4}/${DAY:5:2}/$DAY.md"
 mkdir -p "$(dirname "$log")"
 {
   printf '\n## %s · %s\n\nBase %s · Dev %s · Branch %s · 待审核\n\n' "$(date -Iseconds)" "$RUN_KEY" "$GITHUB_SHA" "$dev" "$BRANCH"
-  cat "$review/report.md"
+  tail -n +2 "$review/report.md"
   printf '\n'
 } >> "$log"
 git add -- "$log"
