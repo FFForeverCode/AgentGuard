@@ -9,5 +9,8 @@ java -version
 javac --release 21 -encoding UTF-8 -Xlint:all -Werror -d "$work/classes" \
     src/main/java/agentguard/runtime/*.java src/test/java/agentguard/runtime/*.java
 java -cp "$work/classes" agentguard.runtime.TaskExecutionTest
+java -cp "$work/classes" agentguard.runtime.SnapshotStoreTest "$work/store-tests"
 java -cp "$work/classes" agentguard.runtime.FileTaskIT create "$work/heading.txt"
 java -cp "$work/classes" agentguard.runtime.FileTaskIT restart "$work/heading.txt"
+java -cp "$work/classes" agentguard.runtime.SnapshotStoreIT write "$work/records"
+java -cp "$work/classes" agentguard.runtime.SnapshotStoreIT read "$work/records"
