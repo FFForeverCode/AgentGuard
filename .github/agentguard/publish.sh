@@ -30,10 +30,11 @@ if test -s "$review/dev.patch"; then
   git diff --cached --no-renames --name-only -z > "$RUNNER_TEMP/paths"
   while IFS= read -r -d '' file; do
     case "/$file" in
-      */.*|*/daily-logs/*|*/AGENTS.md|*/正式论文/*|*/验证指标.md|*/申报申明.md|*/论文选题-*|*/附件*|*/2027届*|*.pdf|*.doc*|*.pem|*.key|*.csv|*.sqlite*) exit 1 ;;
+      */.*|*/daily-logs/*|*/AGENTS.md|*/代码开发要求.md|*/正式论文/*|*/验证指标.md|*/申报申明.md|*/论文选题-*|*/附件*|*/2027届*|*.pdf|*.doc*|*.pem|*.key|*.csv|*.sqlite*) exit 1 ;;
     esac
     [[ "$(git ls-files -s -- "$file" | cut -c1-6)" =~ ^100(644|755)$ ]]
   done < "$RUNNER_TEMP/paths"
+  python3 .github/agentguard/check_tasks.py "$DAY"
   git status --short
   git diff --cached --stat
   git commit -m "AgentGuard development $RUN_KEY"
