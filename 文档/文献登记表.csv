@@ -1,21 +1,21 @@
 ﻿编号,方向,题名,作者,年份,类型,期刊或会议,卷期页,DOI或原文链接,原文定位,研究对象,方法,对照与指标,局限,关联假设,拟引用位置,近五年,外文期刊,第一作者单位,原文印刷符数,译文资格,本人核验状态
-L01,,,,,,,,,,,,,,,,,,,,,待筛选
-L02,,,,,,,,,,,,,,,,,,,,,待筛选
-L03,,,,,,,,,,,,,,,,,,,,,待筛选
-L04,,,,,,,,,,,,,,,,,,,,,待筛选
-L05,,,,,,,,,,,,,,,,,,,,,待筛选
-L06,,,,,,,,,,,,,,,,,,,,,待筛选
-L07,,,,,,,,,,,,,,,,,,,,,待筛选
-L08,,,,,,,,,,,,,,,,,,,,,待筛选
-L09,,,,,,,,,,,,,,,,,,,,,待筛选
-L10,,,,,,,,,,,,,,,,,,,,,待筛选
-L11,,,,,,,,,,,,,,,,,,,,,待筛选
-L12,,,,,,,,,,,,,,,,,,,,,待筛选
-L13,,,,,,,,,,,,,,,,,,,,,待筛选
-L14,,,,,,,,,,,,,,,,,,,,,待筛选
-L15,,,,,,,,,,,,,,,,,,,,,待筛选
-L16,,,,,,,,,,,,,,,,,,,,,待筛选
-L17,,,,,,,,,,,,,,,,,,,,,待筛选
+L01,长程恢复,AgentRewind: Recoverable Execution for Long-Horizon LLM Agents,"Zhuang, Yu; Chen, Kefei; Duan, Yitong; Zheng, Shuxin; Li, Jian; Zhang, Xu-Yao",2026,预印本版本,arXiv,2608.14380,https://arxiv.org/abs/2608.14380,摘要初筛,上下文与环境共同回退,检查点与回退,对照执行状态边界,核查哪些外部操作能撤销,H1,待本人选定,是,否,待核,待核,不作为译文,待本人核验
+L02,崩溃注入,Measuring Session State Recovery for Crashed LLM Agents,"Suneja, Sahil; Ju, Evaline; Iyer, Maia; Steinder, Malgorzata; Oliveira, Fabio",2026,预印本版本,arXiv,2612.00477,https://arxiv.org/abs/2612.00477,摘要初筛,调用边界中断与会话快照对照,在模型调用边界注入崩溃,有无会话快照,确定性推理条件限制外推,H1,待本人选定,是,否,待核,待核,不作为译文,待本人核验
+L03,回滚恢复,A survey of rollback-recovery protocols in message-passing systems,E. N. (Mootaz) Elnozahy; Lorenzo Alvisi; Yi-Min Wang; David B. Johnson,2002,期刊,ACM Computing Surveys,34 3 375-408,https://doi.org/10.1145/568522.568525,摘要初筛,检查点与日志恢复分类,待核,待核,消息传递进程与模型调用有差异,H1,待本人选定,否,是,待核,待核,不作为译文,待本人核验
+L04,检查点间隔,A higher order estimate of the optimum checkpoint interval for restart dumps,J.T. Daly,2006,期刊,Future Generation Computer Systems,22 3 303-312,https://doi.org/10.1016/j.future.2004.11.016,书目已核，待精读,最优保存间隔估计,待核,待核,核对失效分布与保存成本假定,H2,待本人选定,否,是,待核,待核,不作为译文,待本人核验
+L05,有状态工作流,Fault-tolerant and transactional stateful serverless workflows,Haoran Zhang; Adney Cardoza; Peter Baile Chen; Sebastian Angel; Vincent Liu,2020,会议,OSDI 20,1187–1204,https://www.usenix.org/conference/osdi20/presentation/zhang-haoran,USENIX 论文页,持久化调用与事务,待核,待核,核对存储与外部工具的控制范围,H4,待本人选定,否,否,待核,待核,不作为译文,待本人核验
+L06,重复请求,Implementing linearizability at large scale and low latency,Collin Lee; Seo Jin Park; Ankita Kejriwal; Satoshi Matsushita; John Ousterhout,2015,会议,Proceedings of the 25th Symposium on Operating Systems Principles,71-86,https://doi.org/10.1145/2815400.2815416,书目已核，待精读,大规模线性一致性,待核,待核,核对重复请求识别及记录清理条件,H4,待本人选定,否,否,待核,待核,不作为译文,待本人核验
+L07,状态化工具评测,"ToolSandbox: A Stateful, Conversational, Interactive Evaluation Benchmark for LLM Tool Use Capabilities",Jiarui Lu; Thomas Holleis; Yizhe Zhang; Bernhard Aumayer; Feng Nan; Haoping Bai; Shuang Ma; Shen Ma; Mengyu Li; Guoli Yin; Zirui Wang; Ruoming Pang,2025,会议,Findings of the Association for Computational Linguistics: NAACL 2025,1160-1183,https://doi.org/10.18653/v1/2025.findings-naacl.65,书目已核，待精读,多轮工具交互,待核,待核,不能直接推断故障恢复能力,H3/H4,待本人选定,是,否,待核,待核,不作为译文,待本人核验
+L08,工具任务验收,$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains,"Yao, Shunyu; Shinn, Noah; Razavi, Pedram; Narasimhan, Karthik",2024,预印本版本,arXiv,2406.12045,https://arxiv.org/abs/2406.12045,摘要初筛,领域规则与任务终态,待核,待核,多次任务成功不同于单次恢复,H3/H4,待本人选定,是,否,待核,待核,不作为译文,待本人核验
+L09,智能体概念,A survey on large language model based autonomous agents,Lei Wang; Chen Ma; Xueyang Feng; Zeyu Zhang; Hao Yang; Jingsen Zhang; Zhiyuan Chen; Jiakai Tang; Xu Chen; Yankai Lin; Wayne Xin Zhao; Zhewei Wei; Jirong Wen,2024,期刊,Frontiers of Computer Science,18 6  186345,https://doi.org/10.1007/s11704-024-40231-1,摘要初筛,自主智能体综述,待核,待核,框架分类不证明恢复收益,背景,待本人选定,是,是,待核,待核,待核,待本人核验
+L10,工具调用,From language to action: a review of large language models as autonomous agents and tool users,Sadia Sultana Chowa; Riasad Alvi; Subhey Sadi Rahman; Md Abdur Rahman; Mohaimenul Azam Khan Raiaan; Md Rafiqul Islam; Mukhtar Hussain; Sami Azam,2026,期刊,Artificial Intelligence Review,59 2  71,https://doi.org/10.1007/s10462-025-11471-9,摘要初筛,智能体与工具使用综述,待核,待核,核查原始研究与分类依据,背景,待本人选定,是,是,待核,待核,待核,待本人核验
+L11,评测综述,From benchmarks to deployment: a comprehensive review of agentic AI evaluation,Tanzila Kehkashan; Muhammad Abdullah; Ahmad Sami Al-Shamayleh; Nikola Ivković; Nor Azman Ismail; Sharifah Sakinah Syed Ahmad; Abdul Rehman; Adnan Akhunzada,2026,期刊,Artificial Intelligence Review,59 8  167,https://doi.org/10.1007/s10462-026-11571-0,书目已核，待精读,从基准到部署的评估,待核,待核,核查指标定义与适用范围,G02,待本人选定,是,是,待核,待核,待核,待本人核验
+L12,记忆机制,A Survey on the Memory Mechanism of Large Language Model-based Agents,Zeyu Zhang; Quanyu Dai; Xiaohe Bo; Chen Ma; Rui Li; Xu Chen; Jieming Zhu; Zhenhua Dong; Ji-Rong Wen,2025,期刊,ACM Transactions on Information Systems,43 6 1-47,https://doi.org/10.1145/3748302,摘要初筛,智能体记忆类型,待核,待核,记忆检索不证明执行进度一致,H1,待本人选定,是,是,待核,待核,待核,待本人核验
+L13,记忆演化,From Storage to Experience: A Survey on the Evolution of LLM Agent Memory Mechanisms,Jinghao Luo; Yuchen Tian; Chuxue Cao; Ziyang Luo; Hongzhan Lin; Kaixin Li; Chuyi Kong; Ruichao Yang; Jing Ma,2026,会议,Findings of the Association for Computational Linguistics: ACL 2026,41622-41652,https://doi.org/10.18653/v1/2026.findings-acl.2069,书目已核，待精读,记忆机制综述,待核,待核,核查与可重放记录的区别,H1,待本人选定,是,否,待核,待核,不作为译文,待本人核验
+L14,行动与推理,ReAct: Synergizing Reasoning and Acting in Language Models,"Yao, Shunyu; Zhao, Jeffrey; Yu, Dian; Du, Nan; Shafran, Izhak; Narasimhan, Karthik; Cao, Yuan",2022,预印本版本,arXiv,2210.03629,https://arxiv.org/abs/2210.03629,摘要初筛,交替推理与行动,交替生成推理轨迹与行动,待核,固定顺序运行时尚无动态决策,背景,待本人选定,否,否,待核,待核,不作为译文,待本人核验
+L15,系统检查点,TreeSLS: A Whole-system Persistent Microkernel with Tree-structured State Checkpoint on NVM,Fangnuo Wu; Mingkai Dong; Gequan Mo; Haibo Chen,2023,会议,Proceedings of the 29th Symposium on Operating Systems Principles,1-16,https://doi.org/10.1145/3600006.3613160,书目已核，待精读,非易失内存系统快照,待核,待核,硬件环境不同，不能套用性能结果,H2,待本人选定,是,否,待核,待核,不作为译文,待本人核验
+L16,性能波动,The Night Shift: Understanding Performance Variability of Cloud Serverless Platforms,Trever Schirmer; Nils Japke; Sofia Greten; Tobias Pfandzelter; David Bermbach,2023,会议,"Proceedings of the 1st Workshop on SErverless Systems, Applications and MEthodologies",27-33,https://doi.org/10.1145/3592533.3592808,书目已核，待精读,云函数性能变异,待核,待核,不能直接外推至本地 JVM,G02,待本人选定,是,否,待核,待核,不作为译文,待本人核验
+L17,国内智能体构建,基于大语言模型的智能体构建综述,郭先会，张梦姣，马军,2024,期刊,通信技术,57(09):873-879,https://txjs.cbpt.cnki.net/portal/journal/portal/client/paper/06992c3314e139bb3ea7b428c1f32688,摘要及引文信息,智能体组成与评估,综述,待核,不支持恢复性能结论,背景,待本人选定,是,否,深圳市网联安瑞网络科技有限公司,不适用,不作为译文,待本人核验
 L18,,,,,,,,,,,,,,,,,,,,,待筛选
 L19,,,,,,,,,,,,,,,,,,,,,待筛选
 L20,,,,,,,,,,,,,,,,,,,,,待筛选
